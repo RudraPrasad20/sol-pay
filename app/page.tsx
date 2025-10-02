@@ -22,17 +22,17 @@ export default function Home() {
   const [address, setAddress] = useState<string>("");
   const [recipient, setRecipient] = useState<PublicKey | null>(null);
   const [amount, setAmount] = useState<BigNumber>(new BigNumber(1));
-  const [message, setMessage] = useState<string>("0xRP Demo App");
+  const [message, setMessage] = useState<string>("Sending through Sol Pay");
   const reference = new Keypair().publicKey;
-  const label = "0xRP Sol Store";
+  const label = "Sol Pay Store";
   const memo = "0xRP#2122";
 
   const [qrCodeValue, setQrCodeValue] = useState<string>("");
   const [paymentStatus, setPaymentStatus] = useState<string>("");
 
   async function createPayment() {
-    if (!address) {
-      alert("Please enter a recipient address");
+    if (!address || !amount || !message) {
+      alert("Please fill the form to generate a QR");
       return;
     }
 
@@ -106,7 +106,7 @@ export default function Home() {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100">
       <h1 className="mb-6 text-3xl font-bold text-blue-700">
-        Helius Solana Pay Demo
+        0xRP SOL STORE DEMO
       </h1>
       <div className="w-full max-w-md p-6 mx-auto bg-white rounded-xl shadow-md">
         <div className="mb-4">
@@ -126,6 +126,16 @@ export default function Home() {
           <input
             type="number"
             onChange={(e) => setAmount(new BigNumber(e.target.value))}
+            className="w-full px-3 py-2 text-sm leading-tight text-gray-700 border rounded shadow appearance-none focus:outline-none focus:shadow-outline"
+          />
+        </div>
+        <div className="mb-4">
+          <label className="block mb-2 text-sm font-medium text-gray-700">
+            Message:
+          </label>
+          <input
+            type="text"
+            onChange={(e) => setMessage(e.target.value)}
             className="w-full px-3 py-2 text-sm leading-tight text-gray-700 border rounded shadow appearance-none focus:outline-none focus:shadow-outline"
           />
         </div>
