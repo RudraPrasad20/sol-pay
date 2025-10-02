@@ -1,36 +1,41 @@
-"use client"
+"use client";
+
+import { Connection, PublicKey, Keypair } from "@solana/web3.js";
 import {
-  Connection,
-  PublicKey,
-  Keypair,
-} from "@solana/web3.js";
-import { encodeURL,findReference, FindReferenceError, validateTransfer } from "@solana/pay";
+  encodeURL,
+  findReference,
+  FindReferenceError,
+  validateTransfer,
+} from "@solana/pay";
 import BigNumber from "bignumber.js";
 import { useState } from "react";
 import QRCode from "react-qr-code";
 
- console.log('Connecting to the Solana network\n');
+console.log("Connecting to the Solana network\n");
 
- const connection = new Connection(process.env.NEXT_PUBLIC_RPC_URL!, 'confirmed');
+const connection = new Connection(
+  process.env.NEXT_PUBLIC_RPC_URL!,
+  "confirmed"
+);
 
 export default function Home() {
   const [address, setAddress] = useState<string>("");
   const [recipient, setRecipient] = useState<PublicKey | null>(null);
   const [amount, setAmount] = useState<BigNumber>(new BigNumber(1));
-  const [message, setMessage] = useState<string>("Helius Demo Order");
+  const [message, setMessage] = useState<string>("0xRP Demo App");
   const reference = new Keypair().publicKey;
-  const label = "Helius Super Store";
-  const memo = "Helius#4098";
+  const label = "0xRP Sol Store";
+  const memo = "0xRP#2122";
 
-  const [qrCodeValue, setQrCodeValue] = useState<string>('');
-  const [paymentStatus, setPaymentStatus] = useState<string>('');
+  const [qrCodeValue, setQrCodeValue] = useState<string>("");
+  const [paymentStatus, setPaymentStatus] = useState<string>("");
 
   async function createPayment() {
     if (!address) {
       alert("Please enter a recipient address");
       return;
     }
-    
+
     console.log("Creating a payment URL \n");
     const recipientPubKey = new PublicKey(address);
     setRecipient(recipientPubKey);
@@ -43,50 +48,59 @@ export default function Home() {
       memo,
     });
 
-    setQrCodeValue(url.toString()); // convert URL object to string
+    setQrCodeValue(url.toString());
     checkPayment();
   }
 
   async function checkPayment() {
-    setPaymentStatus('pending'); 
-    console.log('Searching for the payment\n');
+    setPaymentStatus("pending");
+    console.log("Searching for the payment\n");
     let signatureInfo;
-   
-    const {signature} = await new Promise<{signature: string}>((resolve, reject) => {
-       
-        const interval = setInterval(async () => {
-            console.count('Checking for transaction...'+reference);
-            try {
-                signatureInfo = await findReference(connection, reference, { finality: 'confirmed' });
-                console.log('\n Signature: ', signatureInfo.signature,signatureInfo);
-                clearInterval(interval);
-                resolve(signatureInfo);
-            } catch (error: unknown) {
-                if (!(error instanceof FindReferenceError)) {
-                    console.error(error);
-                    clearInterval(interval);
-                    reject(error);
-                }
-            }
-        }, 250);
-    });
 
-    setPaymentStatus('confirmed');
-    console.log('Validating the payment\n');
+    const { signature } = await new Promise<{ signature: string }>(
+      (resolve, reject) => {
+        const interval = setInterval(async () => {
+          console.count("Checking for transaction..." + reference);
+          try {
+            signatureInfo = await findReference(connection, reference, {
+              finality: "confirmed",
+            });
+            console.log(
+              "\n Signature: ",
+              signatureInfo.signature,
+              signatureInfo
+            );
+            clearInterval(interval);
+            resolve(signatureInfo);
+          } catch (error: unknown) {
+            if (!(error instanceof FindReferenceError)) {
+              console.error(error);
+              clearInterval(interval);
+              reject(error);
+            }
+          }
+        }, 250);
+      }
+    );
+
+    setPaymentStatus("confirmed");
+    console.log("Validating the payment\n");
     try {
       if (!recipient) {
         throw new Error("Recipient not set");
       }
-      await validateTransfer(connection, signature, { recipient: recipient, amount });
+      await validateTransfer(connection, signature, {
+        recipient: recipient,
+        amount,
+      });
 
-      setPaymentStatus('validated');
-      console.log('Payment validated');
+      setPaymentStatus("validated");
+      console.log("Payment validated");
       return true;
-      
-  } catch (error) {
-      console.error('Payment failed', error);
+    } catch (error) {
+      console.error("Payment failed", error);
       return false;
-  }
+    }
   }
 
   return (
@@ -116,21 +130,24 @@ export default function Home() {
           />
         </div>
         <div className="flex justify-center items-center">
-        <button 
-          className="px-4 py-2 font-bold cursor-pointer text-white bg-blue-500 rounded hover:bg-blue-700" 
-          onClick={createPayment}
-        >
-          Create QR Code
-        </button>
+          <button
+            className="px-4 py-2 font-bold cursor-pointer text-white bg-blue-500 rounded hover:bg-blue-700"
+            onClick={createPayment}
+          >
+            Create QR Code
+          </button>
         </div>
-        
+
         <div>
-        {paymentStatus === 'validated' ? <p className="mt-4 text-green-500 text-center">Payment Validated</p> : <div className="flex justify-center mt-4">
-          {qrCodeValue && <QRCode value={qrCodeValue} />}
-        </div>}
+          {paymentStatus === "validated" ? (
+            <p className="mt-4 text-green-500 text-center">Payment Validated</p>
+          ) : (
+            <div className="flex justify-center mt-4">
+              {qrCodeValue && <QRCode value={qrCodeValue} />}
+            </div>
+          )}
+        </div>
       </div>
-      </div>
-      
     </div>
   );
 }
